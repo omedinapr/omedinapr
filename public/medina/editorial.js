@@ -14,7 +14,7 @@ document.querySelectorAll('.rv').forEach(el => io.observe(el));
 const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const mix = (a, b, t) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; };
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-const ACC = { top: '#EF4553', ship: '#EF4553', print: '#7C3AED', drive: '#EF4553', lab: '#261E15', me: '#EF4553' };
+const ACC = { top: '#EF4553', ship: '#EF4553', print: '#7C3AED', drive: '#EF4553', lab: '#261E15', stack: '#7FE7F2', me: '#EF4553' };
 
 let tops = [], vh = innerHeight, docH = 1;
 const measure = () => { vh = innerHeight; tops = secs.map(s => s.offsetTop); docH = document.documentElement.scrollHeight - vh; };
