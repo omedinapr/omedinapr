@@ -32,7 +32,7 @@
       <div class="app-bar"><i></i><i></i><i></i><b>ShipLeap · Ship</b><span class="demo-tag">Demo · sample data</span></div>
       <div class="sl">
         <aside class="sl-side" aria-hidden="true"><b class="sl-logo">SHIPLEAP<span>NEXT</span></b><span class="on">Ship</span><span>Batch</span><span>Track</span><span>Reports</span><span>Money</span></aside>
-        <section class="sl-col" aria-label="Orders to ship"><h4>Orders to ship</h4><div class="sl-orders" role="radiogroup" aria-label="Pick an order"></div></section>
+        <section class="sl-col" aria-label="Orders to ship"><h3>Orders to ship</h3><div class="sl-orders" role="radiogroup" aria-label="Pick an order"></div></section>
         <section class="sl-col sl-pkg" aria-label="Package"></section>
         <section class="sl-col sl-right" aria-label="Rates and label" aria-live="polite"></section>
       </div>`;
@@ -41,7 +41,7 @@
     const price = s => s.base + s.per * weight + order * .85;
     function drawPkg() {
       const o = ORDERS[order];
-      pkg.innerHTML = `<h4>Ship to</h4>
+      pkg.innerHTML = `<h3>Ship to</h3>
         <p class="sl-to"><b>${o.to}</b><span>${o.city}, ST 00000</span></p>
         <dl class="sl-dl"><div><dt>Box</dt><dd>${o.dims}</dd></div><div><dt>Weight</dt><dd><output id="sl-wv">${weight.toFixed(1)} lb</output></dd></div></dl>
         <label class="sl-range"><span>Adjust weight</span><input id="sl-w" type="range" min="1" max="40" step=".1" value="${weight}" aria-label="Package weight in pounds"></label>
@@ -52,11 +52,11 @@
     function idle() { right.innerHTML = `<div class="sl-empty"><span class="sl-spark" aria-hidden="true">✦</span><b>Ready to rate</b><p>Pick an order, then rate it. Every service shows up here with its price and delivery day.</p></div>`; }
     function rate() {
       clearInterval(timer); pick = -1;
-      right.innerHTML = `<h4>Rates</h4><div class="sl-skel"><i></i><i></i><i></i></div>`;
+      right.innerHTML = `<h3>Rates</h3><div class="sl-skel"><i></i><i></i><i></i></div>`;
       setTimeout(() => {
         rates = SERVICES.map(s => ({ ...s, p: price(s) }));
         const cheapest = Math.min(...rates.map(r => r.p));
-        right.innerHTML = `<h4>Rates <small>sample prices</small></h4><div class="sl-rates" role="radiogroup" aria-label="Pick a service">${rates.map((r, i) => `
+        right.innerHTML = `<h3>Rates <small>sample prices</small></h3><div class="sl-rates" role="radiogroup" aria-label="Pick a service">${rates.map((r, i) => `
           <button type="button" role="radio" aria-checked="false" data-i="${i}" style="--k:${i}">
             <span class="sl-car">${r.carrier}</span><b>${r.name}</b><small>${r.days === 1 ? 'Tomorrow' : r.days + ' business days'}</small>
             <strong data-p="${i}">${money(r.p)}</strong>${r.p === cheapest ? '<em>Best price</em>' : r.days === 1 ? '<em class="fast">Fastest</em>' : ''}
@@ -72,7 +72,7 @@
       const track = `DEMO ${o.id} ${String(1000 + Math.floor(Math.random() * 8999))}`;
       const bars = Array.from({ length: 46 }, () => `<i style="--w:${1 + Math.floor(Math.random() * 3)}px"></i>`).join('');
       const steps = ['Label created', 'Picked up', 'In transit', 'Out for delivery', 'Delivered'];
-      right.innerHTML = `<h4>Label <small>${r.carrier} ${r.name} · ${money(r.p)}</small></h4>
+      right.innerHTML = `<h3>Label <small>${r.carrier} ${r.name} · ${money(r.p)}</small></h3>
         <div class="sl-label"><div class="sl-lab-top"><span>FROM<br><b>ShipLeap Demo</b></span><span>TO<br><b>${o.to}</b><br>${o.city}, ST</span></div><div class="sl-bars" aria-hidden="true">${bars}</div><p class="sl-trk">${track}</p></div>
         <div class="sl-track"><svg viewBox="0 0 200 60" aria-hidden="true"><path id="sl-route" d="M8 50 C 60 50, 60 10, 110 22 S 170 8, 192 12" /><circle id="sl-dot" r="4.5" cx="8" cy="50"/></svg>
         <ol class="sl-steps">${steps.map((s, i) => `<li data-s="${i}">${s}</li>`).join('')}</ol></div>
@@ -126,7 +126,7 @@
           <dl class="pm-break" aria-live="polite"><div><dt>Setup &amp; prepress</dt><dd id="pm-b1"></dd></div><div><dt>Printing</dt><dd id="pm-b2"></dd></div><div><dt>Stock</dt><dd id="pm-b3"></dd></div><div><dt>Finishing</dt><dd id="pm-b4"></dd></div><div class="tot"><dt>Total</dt><dd id="pm-tot"></dd></div></dl>
           <button type="button" class="pm-btn" id="pm-create">Create job</button>
         </section>
-        <section class="pm-board" aria-label="Production board">${COLS.map((c, i) => `<div class="pm-col" data-c="${i}"><h5>${c}<span></span></h5><div class="pm-list"></div></div>`).join('')}</section>
+        <section class="pm-board" aria-label="Production board">${COLS.map((c, i) => `<div class="pm-col" data-c="${i}"><h4>${c}<span></span></h4><div class="pm-list"></div></div>`).join('')}</section>
       </div>`;
     const q = $('#pm-q', root);
     const chips = (el, arr, sel) => { el.innerHTML = arr.map(([n], i) => `<button type="button" role="radio" data-i="${i}" aria-checked="${i === sel}">${n}</button>`).join(''); };
@@ -151,7 +151,7 @@
     }
     // board with FLIP moves
     const lists = [...root.querySelectorAll('.pm-list')];
-    const count = () => root.querySelectorAll('.pm-col').forEach((c, i) => { c.querySelector('h5 span').textContent = lists[i].children.length; });
+    const count = () => root.querySelectorAll('.pm-col').forEach((c, i) => { c.querySelector('h4 span').textContent = lists[i].children.length; });
     function card(job, col, isNew) {
       const el = h('article', { class: 'pm-card' + (isNew ? ' new' : ''), draggable: 'true', 'data-col': col, id: 'job-' + job.n, 'aria-label': `Job ${job.n}, ${job.what}` });
       el.innerHTML = `<b>J-${job.n}</b><span>${job.what}</span><small>${job.meta}</small><button type="button" class="pm-adv"></button>`;
