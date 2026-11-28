@@ -50,6 +50,7 @@ body.at-hero .logo { opacity: 0; transform: translateY(-6px); pointer-events: no
 .display em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
 #ship .display em { color: #fff; } #print .display em { color: #C4B5FD; } #drive .display em { color: var(--sun); }
 #lab .display em { color: #fff; } .me .display em, .hero em { color: var(--red); }
+.hero .kicker em { color: var(--red-deep); } /* small text: AA contrast on paper */
 .cols { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 6vw; align-items: start; }
 .body { font-size: clamp(17px, 1.45vw, 22px); line-height: 1.55; margin: 0; max-width: 40ch; }
 .note { display: grid; gap: 10px; justify-items: start; padding-top: 6px; border-top: 2px solid color-mix(in srgb, currentColor 25%, transparent); }

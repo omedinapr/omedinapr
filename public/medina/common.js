@@ -5,63 +5,70 @@ window.MedinaCommon = (() => {
   const fmt = iso => iso ? new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
   const monthName = ym => ym ? new Date(ym + '-15T12:00:00').toLocaleDateString('en-US', { month: 'short' }) : '';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const cur = D.months[D.months.length - 1];
-  const thisMonth = s => (D.activity[s] || []).slice(-1)[0] || 0;
 
-  function init() {
-    const st = $('#status');
-    if (st) {
-      const v0 = D.videos[0];
-      const rows = [
-        ['var(--cyan)', 'Ship', 'ShipLeap · shipping software'],
-        ['#7C3AED', 'Print', 'ParagonMIS · print MIS'],
-        ['#E0A800', 'Drive', v0 ? `EVoricua · new video ${fmt(v0.date)}` : 'EVoricua'],
-        ['var(--red)', 'Lab', `${D.github.total.toLocaleString('en-US')} contributions this year`],
-      ];
-      st.innerHTML = rows.map(([c, n, t], i) => `<li style="--c:${c};--n:${i}"><i></i><b>${n}</b><span>${esc(t)}</span></li>`).join('');
+  // Bundled data (data.js) renders instantly; live data from the site's own API replaces it when available.
+  const LEVEL = c => c === 0 ? 0 : c < 4 ? 1 : c < 12 ? 2 : c < 30 ? 3 : 4;
+  let curVid = 0, wired = false;
+
+  function renderStatus() {
+    const st = $('#status'); if (!st) return;
+    const v0 = D.videos[0];
+    const rows = [
+      ['var(--cyan)', 'Ship', 'ShipLeap · shipping software'],
+      ['#7C3AED', 'Print', 'ParagonMIS · print MIS'],
+      ['#E0A800', 'Drive', v0 ? `EVoricua · new video ${fmt(v0.date)}` : 'EVoricua'],
+      ['var(--red)', 'Lab', `${(D.github.total || 0).toLocaleString('en-US')} contributions this year`],
+    ];
+    st.innerHTML = rows.map(([c, n, t], i) => `<li style="--c:${c};--n:${i}"><i></i><b>${n}</b><span>${esc(t)}</span></li>`).join('');
+  }
+  function renderVideos() {
+    const player = $('#player'), vlist = $('#vlist');
+    if (!player || !D.videos.length) return;
+    if (curVid >= D.videos.length) curVid = 0;
+    if (!player.querySelector('iframe')) { $('#poster-t').textContent = D.videos[curVid].title; $('#poster-date').textContent = fmt(D.videos[curVid].date); }
+    if (vlist) vlist.innerHTML = D.videos.slice(0, 4).map((v, i) => `<li><button data-v="${i}" aria-current="${i === curVid}"><span class="d">${fmt(v.date)}</span><b>${esc(v.title)}</b></button></li>`).join('');
+    if (wired) return; wired = true;
+    const play = i => {
+      const v = D.videos[i];
+      player.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?autoplay=1&rel=0&modestbranding=1" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe>`;
+    };
+    vlist?.addEventListener('click', e => {
+      const b = e.target.closest('[data-v]'); if (!b) return;
+      curVid = +b.dataset.v; vlist.querySelectorAll('button').forEach(x => x.setAttribute('aria-current', x === b));
+      play(curVid);
+    });
+    player.addEventListener('click', e => { if (e.target.closest('.poster')) play(curVid); });
+  }
+  let ghWired = false;
+  function renderGitHub() {
+    const grid = $('#gh-grid');
+    if (grid && D.github.weeks?.length) {
+      const weeks = innerWidth <= 760 ? D.github.weeks.slice(-26) : D.github.weeks.slice(-40);
+      grid.style.gridTemplateColumns = `repeat(${weeks.length}, 1fr)`;
+      grid.innerHTML = weeks.map(w => w.map(c => `<i data-l="${LEVEL(c)}"></i>`).join('')).join('');
+      if (!ghWired) { ghWired = true; matchMedia('(max-width: 760px)').addEventListener?.('change', renderGitHub); }
     }
+    document.querySelectorAll('[data-gh-total]').forEach(e => e.textContent = (D.github.total || 0).toLocaleString('en-US'));
+  }
+  async function refresh() {
+    if (!document.querySelector('meta[name="medina-api"]')) return; // only the deployed site has the API
+    const get = async url => { const c = new AbortController(); const t = setTimeout(() => c.abort(), 6000); try { const r = await fetch(url, { signal: c.signal }); return r.ok ? await r.json() : null; } catch { return null; } finally { clearTimeout(t); } };
+    const [v, g] = await Promise.all([get('/api/medina/videos'), get('/api/medina/github')]);
+    let changed = false;
+    if (v && Array.isArray(v.videos) && v.videos.length) { D.videos = v.videos; renderVideos(); changed = true; }
+    if (g && Array.isArray(g.weeks) && g.weeks.length) { D.github = { total: g.total, weeks: g.weeks }; renderGitHub(); changed = true; }
+    if (changed) renderStatus();
+  }
+  function init() {
+    renderStatus(); renderVideos(); renderGitHub();
     document.querySelectorAll('.spark').forEach(el => {
-      const arr = D.activity[el.dataset.space] || [];
+      const arr = (D.activity || {})[el.dataset.space] || [];
       const max = Math.max(1, ...arr);
       el.innerHTML = arr.map((v, i) => `<i style="height:${Math.max(6, (v / max) * 100)}%" title="${monthName(D.months[i])}: ${v}"></i>`).join('');
     });
-    const sheet = $('#sheet');
-    if (sheet) sheet.innerHTML = Array.from({ length: 8 }, (_, i) => `<div class="card" style="--n:${i}"></div>`).join('');
     const wave = $('#wave');
     if (wave) wave.innerHTML = Array.from({ length: 22 }, (_, i) => `<i style="--n:${i};--s:${((28 + Math.abs(Math.sin(i * 1.7)) * 70) / 100).toFixed(2)}"></i>`).join('');
-
-    // EVoricua: plays inside the site
-    const player = $('#player'), vlist = $('#vlist');
-    if (player && D.videos.length) {
-      let curVid = 0;
-      const setPoster = i => { $('#poster-t').textContent = D.videos[i].title; $('#poster-date').textContent = fmt(D.videos[i].date); };
-      const play = i => {
-        const v = D.videos[i];
-        player.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?autoplay=1&rel=0&modestbranding=1" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe>`;
-      };
-      if (vlist) {
-        vlist.innerHTML = D.videos.slice(0, 4).map((v, i) => `<li><button data-v="${i}" aria-current="${i === 0}"><span class="d">${fmt(v.date)}</span><b>${esc(v.title)}</b></button></li>`).join('');
-        vlist.addEventListener('click', e => {
-          const b = e.target.closest('[data-v]'); if (!b) return;
-          curVid = +b.dataset.v; vlist.querySelectorAll('button').forEach(x => x.setAttribute('aria-current', x === b));
-          play(curVid);
-        });
-      }
-      player.addEventListener('click', e => { if (e.target.closest('.poster')) play(curVid); });
-      setPoster(0);
-    }
-
-    const grid = $('#gh-grid');
-    if (grid && D.github.weeks.length) {
-      const lvl = c => c === 0 ? 0 : c < 4 ? 1 : c < 12 ? 2 : c < 30 ? 3 : 4;
-      const draw = () => {
-        const weeks = innerWidth <= 760 ? D.github.weeks.slice(-26) : D.github.weeks.slice(-40);
-        grid.style.gridTemplateColumns = `repeat(${weeks.length}, 1fr)`;
-        grid.innerHTML = weeks.map(w => w.map(c => `<i data-l="${lvl(c)}"></i>`).join('')).join('');
-      };
-      draw(); matchMedia('(max-width: 760px)').addEventListener?.('change', draw);
-    }
-    document.querySelectorAll('[data-gh-total]').forEach(e => e.textContent = D.github.total.toLocaleString('en-US'));
+    refresh();
   }
 
   // The O, as a three.js shape (outer rounded square with rounded-square hole)
