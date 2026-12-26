@@ -16,10 +16,11 @@ window.MedinaCommon = (() => {
     const rows = [
       ['var(--cyan)', 'Ship', 'ShipLeap · shipping software'],
       ['#7C3AED', 'Print', 'ParagonMIS · print MIS'],
+      ['#14865B', 'Commerce', 'EvoCart · in beta'],
       ['#E0A800', 'Drive', v0 ? `EVoricua · new video ${fmt(v0.date)}` : 'EVoricua'],
       ['var(--red)', 'Lab', `${(D.github.total || 0).toLocaleString('en-US')} contributions this year`],
     ];
-    st.innerHTML = rows.map(([c, n, t], i) => `<li style="--c:${c};--n:${i}"><i></i><b>${n}</b><span>${esc(t)}</span></li>`).join('');
+    st.innerHTML = rows.map(([c, n, t], i) => `<li style="--c:${c};--n:${i}"><i></i><a href="#${n.toLowerCase()}"><b>${n}</b><span>${esc(t)}</span></a></li>`).join('');
   }
   function renderVideos() {
     const player = $('#player'), vlist = $('#vlist');

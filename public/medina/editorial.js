@@ -8,13 +8,17 @@ const root = document.documentElement;
 secs.forEach(s => s.style.setProperty('--sec-fg', s.dataset.fg));
 
 // reveals
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12, rootMargin: '0px 0px -6% 0px' });
-document.querySelectorAll('.rv').forEach(el => io.observe(el));
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12, rootMargin: '0px 0px -6% 0px' });
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+  root.classList.add('reveals');
+}
+root.classList.add('medina-ready');
 
 const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const mix = (a, b, t) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; };
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-const ACC = { top: '#EF4553', ship: '#EF4553', print: '#7C3AED', drive: '#EF4553', lab: '#261E15', stack: '#7FE7F2', me: '#EF4553' };
+const ACC = { top: '#EF4553', ship: '#EF4553', print: '#7C3AED', commerce: '#8EE6AE', drive: '#EF4553', lab: '#261E15', stack: '#7FE7F2', me: '#EF4553' };
 
 let tops = [], vh = innerHeight, docH = 1;
 const measure = () => { vh = innerHeight; tops = secs.map(s => s.offsetTop); docH = document.documentElement.scrollHeight - vh; };
@@ -53,6 +57,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (!a || !window.MedinaScroll) return;
   const id = a.getAttribute('href'); const el = id === '#top' ? 0 : document.querySelector(id); if (el === null) return;
   e.preventDefault(); window.MedinaScroll.to(el); history.replaceState(null, '', id);
+  if (el && e.detail === 0) { el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); }
 });
 addEventListener('resize', () => { measure(); lastY = -1; frame(); gl?.resize(); });
 addEventListener('load', () => { measure(); lastY = -1; frame(); });
@@ -105,7 +110,7 @@ else Promise.all([import('three'), import('three/addons/loaders/SVGLoader.js')])
     const p = phone();
     // hero: big O on the right (top on phones); scrolling the hero away flies the camera through it
     const d = ease(clamp(h / 1.05));
-    const restX = p ? 0.4 : 2.9, restY = p ? 2.05 : 0, restS = p ? .95 : 2.05;
+    const restX = p ? 0.4 : 2.9, restY = p ? 2.45 : 0, restS = p ? .70 : 2.05;
     const sideX = p ? 2.1 : 6.3, sideY = p ? 3.6 : 3.0, sideS = p ? .45 : .62;
     const after = clamp((h - 1.05) / .5);
     let x, y, s, z, op;
@@ -132,4 +137,5 @@ else Promise.all([import('three'), import('three/addons/loaders/SVGLoader.js')])
   document.addEventListener('visibilitychange', wake);
   gl = { update(hh, pl) { h = hh; if (pl !== place) { place = pl; target.set(ACC[pl] || '#EF4553'); } if (reduce.matches) draw(performance.now()); else wake(); }, resize };
   lastY = -1; frame(); wake();
+  root.classList.add('has-gl');
 }).catch(() => canvas.remove());

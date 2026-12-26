@@ -64,9 +64,9 @@ body.at-hero .logo { opacity: 0; transform: translateY(-6px); pointer-events: no
 .wide { margin: 8vh 0 0; border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 10px var(--ink), 0 60px 100px -50px rgba(38,30,21,.6); transform: rotate(-1.5deg); }
 
 /* Reveal on scroll (no scroll-jacking: just appears as it enters) */
-.rv { opacity: 0; transform: translateY(28px); transition: opacity .9s cubic-bezier(.2,.8,.2,1), transform .9s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--d, 0) * 90ms); }
-.rv.in { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } }
+.reveals .rv { opacity: 0; transform: translateY(28px); transition: opacity .9s cubic-bezier(.2,.8,.2,1), transform .9s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--d, 0) * 90ms); }
+.reveals .rv.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveals .rv { opacity: 1; transform: none; transition: none; } }
 
 /* Hero */
 .hero { display: grid; align-items: center; padding-top: 12vh; }
@@ -178,3 +178,63 @@ body.at-hero .logo { opacity: 0; transform: translateY(-6px); pointer-events: no
 .stack-card p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.45; opacity: .8; }
 @media (max-width: 1000px) { .stack-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 760px) { .stack-grid { grid-template-columns: 1fr; } .fav { padding: 22px; } .chips-ico li { font-size: 13px; padding: 7px 10px; } }
+
+/* Founder refresh: keep the original editorial chapters and motion, with an accessible static fallback. */
+html:not(.medina-ready) #ship { background: #00ADBF; color: #261E15; --sec-fg: #261E15; }
+html:not(.medina-ready) #print { background: #1E1B4B; color: #F5F3FF; --sec-fg: #F5F3FF; }
+html:not(.medina-ready) #commerce { background: #103D34; color: #F0FFF7; --sec-fg: #F0FFF7; }
+html:not(.medina-ready) #drive { background: #0B1B33; color: #FFFFFF; --sec-fg: #FFFFFF; }
+html:not(.medina-ready) #lab { background: #EF4553; color: #261E15; --sec-fg: #261E15; }
+html:not(.medina-ready) #stack { background: #0E6973; color: #F2FBF9; --sec-fg: #F2FBF9; }
+.hero { position: relative; color: var(--ink); }
+.hero-in { position: relative; z-index: 1; }
+html:not(.has-gl) .hero::after { content: ""; position: absolute; right: 12%; top: 50%; transform: translateY(-50%); width: min(33vw, 490px); aspect-ratio: 1; background: url("assets/O.svg") center / contain no-repeat; opacity: .16; pointer-events: none; }
+.hero .lede { max-width: 23ch; }
+.hero-sub { max-width: 43ch; font-size: clamp(16px, 1.3vw, 18px); line-height: 1.5; margin: 15px 0 0; }
+.hero-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 23px 0 0; }
+.hero-actions a { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 11px 16px; border: 1.5px solid var(--ink); border-radius: 12px; font-size: 13px; font-weight: 600; text-decoration: none; }
+.hero-actions a:hover { transform: translateY(-1px); }
+.hero-primary { background: var(--ink); color: var(--paper); }
+.hero-secondary { background: var(--paper); color: var(--ink); }
+.status { margin-top: 22px; gap: 4px; }
+.status li a { display: flex; flex-wrap: wrap; min-width: 0; align-items: baseline; gap: 2px 9px; width: fit-content; text-decoration: none; padding: 3px 0; }
+.status li a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.status li b { min-width: 82px; }
+.status li span { opacity: 1; color: #5F5447; }
+#commerce .display em { color: #8EE6AE; }
+.beta-label { color: #B6F2CA; font-weight: 600; }
+.commerce-flow { margin: 5vh 0 0; border: 1px solid rgba(240,255,247,.24); border-radius: 24px; padding: clamp(18px,3vw,34px); background: rgba(240,255,247,.045); }
+.flow-k { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 12px; letter-spacing: .08em; margin: 0 0 24px; text-transform: uppercase; }
+.flow-k span { color: #B6F2CA; }
+.flow-grid { list-style: none; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; padding: 0; margin: 0; }
+.flow-grid li { background: #195447; border: 1px solid rgba(240,255,247,.17); border-radius: 16px; padding: clamp(18px,2.2vw,30px); min-width: 0; }
+.flow-n { color: #B6F2CA; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+.flow-grid svg { margin-top: 22px; width: 48px; display: block; color: #B6F2CA; }
+.flow-grid h3 { font-family: var(--display); font-size: clamp(23px, 2.2vw, 32px); margin: 14px 0 8px; line-height: 1.1; }
+.flow-grid p { margin: 0; font-size: 15px; line-height: 1.45; }
+.top nav { min-width: 0; }
+.top nav a { white-space: nowrap; }
+.reveals .rv:focus-within { opacity: 1; transform: none; }
+@media (max-width: 760px) {
+  .top { display: block; padding: 8px 10px; }
+  .top .logo { display: none; }
+  .top nav { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 0; margin: 0; border-radius: 12px; overflow-x: auto; scrollbar-width: none; }
+  .top nav::-webkit-scrollbar { display: none; }
+  .top nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 6px; font-size: 11.5px; opacity: 1; }
+  .sec { scroll-margin-top: 64px; }
+  .hero { padding-top: max(178px, 23vh); padding-bottom: 8vh; min-height: 100svh; align-items: center; }
+  .hero .kicker { margin-bottom: 15px; }
+  .hero .lede { margin-top: 18px; }
+  .hero-sub { margin-top: 10px; }
+  .hero-actions { gap: 8px; margin-top: 16px; }
+  .hero-actions a { font-size: 12px; padding: 10px 12px; }
+  .status { margin-top: 16px; }
+  .status li span { white-space: normal; overflow: visible; text-overflow: initial; }
+  html:not(.has-gl) .hero::after { width: 120px; top: 72px; right: 25px; transform: none; }
+  .flow-grid { grid-template-columns: 1fr; }
+  .flow-grid li { padding: 18px; }
+  .links a { grid-template-columns: 80px minmax(0,1fr); }
+  .links b { overflow-wrap: anywhere; }
+}
+@media (max-width: 360px) { .top nav a { font-size: 11px; padding: 6px 5px; } .hero { padding-top: 178px; } }
+@media (prefers-reduced-motion: reduce) { .hero-actions a:hover { transform: none; } }
