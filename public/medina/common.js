@@ -1,13 +1,12 @@
-/* Shared live bits for the Medina variations: status, sparklines, EVoricua player, heatmap, wave */
+/* Shared live bits for the Medina variations: status, sparklines, EVoricua player, wave */
 window.MedinaCommon = (() => {
-  const D = window.MEDINA_DATA || { months: [], activity: {}, last: {}, github: { total: 0, weeks: [] }, videos: [] };
+  const D = window.MEDINA_DATA || { months: [], activity: {}, last: {}, videos: [] };
   const $ = (s, r = document) => r.querySelector(s);
   const fmt = iso => iso ? new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
   const monthName = ym => ym ? new Date(ym + '-15T12:00:00').toLocaleDateString('en-US', { month: 'short' }) : '';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // Bundled data (data.js) renders instantly; live data from the site's own API replaces it when available.
-  const LEVEL = c => c === 0 ? 0 : c < 4 ? 1 : c < 12 ? 2 : c < 30 ? 3 : 4;
   let curVid = 0, wired = false;
 
   function renderStatus() {
@@ -18,7 +17,7 @@ window.MedinaCommon = (() => {
       ['#7C3AED', 'Print', 'ParagonMIS · print MIS'],
       ['#14865B', 'Commerce', 'EvoCart · in beta'],
       ['#E0A800', 'Drive', v0 ? `EVoricua · new video ${fmt(v0.date)}` : 'EVoricua'],
-      ['var(--red)', 'Lab', `${(D.github.total || 0).toLocaleString('en-US')} contributions this year`],
+      ['var(--red)', 'Lab', 'Experiments & code'],
     ];
     st.innerHTML = rows.map(([c, n, t], i) => `<li style="--c:${c};--n:${i}"><i></i><a href="#${n.toLowerCase()}"><b>${n}</b><span>${esc(t)}</span></a></li>`).join('');
   }
@@ -40,28 +39,16 @@ window.MedinaCommon = (() => {
     });
     player.addEventListener('click', e => { if (e.target.closest('.poster')) play(curVid); });
   }
-  let ghWired = false;
-  function renderGitHub() {
-    const grid = $('#gh-grid');
-    if (grid && D.github.weeks?.length) {
-      const weeks = innerWidth <= 760 ? D.github.weeks.slice(-26) : D.github.weeks.slice(-40);
-      grid.style.gridTemplateColumns = `repeat(${weeks.length}, 1fr)`;
-      grid.innerHTML = weeks.map(w => w.map(c => `<i data-l="${LEVEL(c)}"></i>`).join('')).join('');
-      if (!ghWired) { ghWired = true; matchMedia('(max-width: 760px)').addEventListener?.('change', renderGitHub); }
-    }
-    document.querySelectorAll('[data-gh-total]').forEach(e => e.textContent = (D.github.total || 0).toLocaleString('en-US'));
-  }
   async function refresh() {
     if (!document.querySelector('meta[name="medina-api"]')) return; // only the deployed site has the API
     const get = async url => { const c = new AbortController(); const t = setTimeout(() => c.abort(), 6000); try { const r = await fetch(url, { signal: c.signal }); return r.ok ? await r.json() : null; } catch { return null; } finally { clearTimeout(t); } };
-    const [v, g] = await Promise.all([get('/api/medina/videos'), get('/api/medina/github')]);
+    const v = await get('/api/medina/videos');
     let changed = false;
     if (v && Array.isArray(v.videos) && v.videos.length) { D.videos = v.videos; renderVideos(); changed = true; }
-    if (g && Array.isArray(g.weeks) && g.weeks.length) { D.github = { total: g.total, weeks: g.weeks }; renderGitHub(); changed = true; }
     if (changed) renderStatus();
   }
   function init() {
-    renderStatus(); renderVideos(); renderGitHub();
+    renderStatus(); renderVideos();
     document.querySelectorAll('.spark').forEach(el => {
       const arr = (D.activity || {})[el.dataset.space] || [];
       const max = Math.max(1, ...arr);
