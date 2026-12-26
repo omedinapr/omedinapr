@@ -63,7 +63,7 @@ addEventListener('resize', () => { measure(); lastY = -1; frame(); gl?.resize();
 addEventListener('load', () => { measure(); lastY = -1; frame(); });
 measure(); frame();
 
-/* ── one 3D O: you dive through it leaving the hero, then it rides along in the margin ── */
+/* One 3D O: it travels from the hero into the margin without a visual break. */
 const canvas = $('#gl');
 const hasGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
 if (!hasGL) canvas.remove();
@@ -87,11 +87,13 @@ else Promise.all([import('three'), import('three/addons/loaders/SVGLoader.js')])
   const rim = new THREE.DirectionalLight(0x7FE7F2, .8); rim.position.set(-6, -2, 3); scene.add(rim);
 
   let h = 0, place = 'top', mx = 0, my = 0, cmx = 0, cmy = 0, time = 0, last = performance.now(), running = false;
+  let contextLost = false;
   const col = new THREE.Color('#EF4553'), target = new THREE.Color('#EF4553');
   addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; if (h < 3) wake(); }, { passive: true });
   const phone = () => innerWidth <= 760;
-  // Two canvas modes: full screen while the hero O is on stage and you dive through it; afterwards the O rides
-  // along in a small corner canvas, so each frame only draws a ~200px square instead of the whole screen.
+  // Two canvas modes use the same mesh and vertical field of view. In full-screen
+  // mode we measure the exact CSS corner destination, then match its projected
+  // center and size before switching to the much smaller rendering surface.
   let mode = '';
   let curDpr = dpr;
   const setDpr = v => { if (v !== curDpr) { curDpr = v; renderer.setPixelRatio(v); const m = mode; mode = ''; setMode(m || 'full'); } };
@@ -101,41 +103,66 @@ else Promise.all([import('three'), import('three/addons/loaders/SVGLoader.js')])
     const w = Math.max(1, m === 'corner' ? canvas.clientWidth : innerWidth), hh = Math.max(1, m === 'corner' ? canvas.clientHeight : innerHeight);
     renderer.setSize(w, hh, false); camera.aspect = w / hh; camera.updateProjectionMatrix();
   };
-  const resize = () => { const m = mode || 'full'; mode = ''; setMode(m); };
-  setMode('full');
+  const cornerScale = 1.55;
+  let destination = { x: 0, y: 0, s: .1 };
+  function measureDestination() {
+    const r = document.getElementById('gl-target').getBoundingClientRect();
+    // At z=0, the vertical world span of the camera is 2 * tan(fov/2) * distance.
+    // A point/size projected in the full canvas must occupy exactly the same
+    // pixels as the matching point/size in the corner canvas.
+    const worldPerPx = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z / innerHeight;
+    destination = {
+      x: (r.left + r.width / 2 - innerWidth / 2) * worldPerPx,
+      y: (innerHeight / 2 - r.top - r.height / 2) * worldPerPx,
+      s: cornerScale * r.height / innerHeight,
+    };
+  }
+  const resize = () => { measureDestination(); const m = mode || 'full'; mode = ''; setMode(m); };
+  measureDestination(); setMode('full');
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   function draw(now) {
+    if (contextLost || renderer.getContext().isContextLost()) { root.classList.remove('has-gl'); return; }
     const dt = Math.min(.05, (now - last) / 1000); last = now; if (!reduce.matches) time += dt;
     cmx += (mx - cmx) * Math.min(1, dt * 3); cmy += (my - cmy) * Math.min(1, dt * 3);
     const p = phone();
-    // hero: big O on the right (top on phones); scrolling the hero away flies the camera through it
+    // The large mark rotates in the hero, then falls into the small corner
+    // as one continuous position/scale animation; no opacity gap on desktop.
     const d = ease(clamp(h / 1.05));
     const restX = p ? 0.4 : 2.9, restY = p ? 2.45 : 0, restS = p ? .70 : 2.05;
-    const sideX = p ? 2.1 : 6.3, sideY = p ? 3.6 : 3.0, sideS = p ? .45 : .62;
-    const after = clamp((h - 1.05) / .5);
-    let x, y, s, z, op;
-    setDpr(h > .04 && h < 1.05 ? 1 : dpr); // full-screen dive renders at 1x while moving; sharp again at rest
-    if (h < 1.05) { setMode('full'); x = restX * (1 - d); y = restY * (1 - d); s = restS; z = d * 9.6; op = 1; }
-    else { setMode('corner'); x = 0; y = 0; s = 1.55; z = 0; op = after * (p ? .55 : .95); }
-    O.position.set(x, y, z); O.scale.setScalar(s);
-    O.rotation.set(-.15 + cmy * .3 + Math.sin(time * .4) * .05, cmx * .5 + h * .9 + (h > 1.05 ? 0 : time * .036), 0); // tilt already lives in the logo path
+    let x, y, s, op;
+    setDpr(h > .04 && h < 1.05 ? 1 : dpr);
+    if (h < 1.05) {
+      setMode('full');
+      x = THREE.MathUtils.lerp(restX, destination.x, d);
+      y = THREE.MathUtils.lerp(restY, destination.y, d);
+      s = THREE.MathUtils.lerp(restS, destination.s, d);
+      // On small screens the margin is deliberately not occupied by a fixed mark.
+      op = p ? 1 - ease(clamp((h - .82) / .23)) : 1;
+    } else {
+      setMode('corner'); x = 0; y = 0; s = cornerScale; op = p ? 0 : 1;
+    }
+    O.position.set(x, y, 0); O.scale.setScalar(s);
+    O.rotation.set(-.15 + cmy * .3 + Math.sin(time * .4) * .05, cmx * .5 + h * .9 + time * .036, 0);
     mat.opacity = op; O.visible = op > .01;
     col.lerp(target, Math.min(1, dt * 4)); mat.color.copy(col);
     renderer.render(scene, camera);
+    root.classList.add('has-gl');
   }
   // Render on demand: continuous only while the hero O idles on screen; after that, only while scroll/pointer/colour are settling.
   let dirty = true;
   const settling = () => Math.abs(mx - cmx) + Math.abs(my - cmy) > .0015 || Math.abs(col.r - target.r) + Math.abs(col.g - target.g) + Math.abs(col.b - target.b) > .004;
   function loop(now) {
-    if (document.hidden) { running = false; return; }
+    if (document.hidden || contextLost) { running = false; return; }
     const need = dirty || settling() || (h < 1.3 && !reduce.matches);
     if (need) { dirty = false; draw(now); } else { last = now; }
     if (reduce.matches || !need) { running = false; return; }
     requestAnimationFrame(loop);
   }
-  const wake = () => { dirty = true; if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } };
+  const wake = () => { dirty = true; if (contextLost) return; if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } };
+  // Keep the static mark visible if the GPU/context fails; hide it only after a real render.
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); contextLost = true; root.classList.remove('has-gl'); });
+  canvas.addEventListener('webglcontextrestored', () => { contextLost = false; wake(); });
   document.addEventListener('visibilitychange', wake);
   gl = { update(hh, pl) { h = hh; if (pl !== place) { place = pl; target.set(ACC[pl] || '#EF4553'); } if (reduce.matches) draw(performance.now()); else wake(); }, resize };
   lastY = -1; frame(); wake();
-  root.classList.add('has-gl');
-}).catch(() => canvas.remove());
+}).catch(() => { root.classList.remove('has-gl'); canvas.remove(); });
