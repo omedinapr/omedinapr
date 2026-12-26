@@ -6,23 +6,23 @@ import { Inter } from 'next/font/google'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Oscar Medina - Full Stack Developer',
+  title: 'Oscar Medina | Founder & Software Engineer',
   description: 'Oscar Medina — developer by day and by night, based out of New Jersey. Building automation and software products.',
   metadataBase: new URL('https://www.oscarmedina.me'),
   alternates: {
     canonical: '/',
   },
   openGraph: {
-    title: 'Oscar Medina - Full Stack Developer',
-    description: 'Building software products and automation systems.',
+    title: 'Oscar Medina | Founder & Software Engineer',
+    description: 'Building software for shipping, print and commerce in Puerto Rico.',
     url: 'https://www.oscarmedina.me',
     siteName: 'Oscar Medina',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Oscar Medina - Full Stack Developer',
-    description: 'Building software products and automation systems.',
+    title: 'Oscar Medina | Founder & Software Engineer',
+    description: 'Building software for shipping, print and commerce in Puerto Rico.',
   },
 }
 
