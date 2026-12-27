@@ -1,0 +1,56 @@
+/* Demos on real app screens: crossfading screenshots + hotspot buttons + pulsing hints */
+.demo { margin-top: 7vh; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 50px 100px -40px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.08); contain: layout paint; }
+.app-bar { height: 30px; display: flex; gap: 6px; align-items: center; padding: 0 12px; background: #EEEDF2; }
+.app-bar i { width: 9px; height: 9px; border-radius: 50%; background: #D3D1DA; }
+.app-bar b { margin-left: 10px; font: 600 11px/1 var(--mono); color: #4B4860; letter-spacing: .04em; }
+.demo-tag { margin-left: auto; font: 700 10.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #92400E; background: #FEF3C7; padding: 5px 8px; border-radius: 6px; }
+
+.stage { position: relative; aspect-ratio: var(--ratio); background: #F4F6FA; container-type: inline-size; overflow: hidden; }
+.stage .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .38s ease; }
+.stage .shot.on { opacity: 1; }
+.stage .layer { position: absolute; inset: 0; }
+
+/* hotspots: invisible buttons exactly over the real controls */
+.hot { position: absolute; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: 10px; }
+.hot:hover { background: color-mix(in srgb, var(--hint) 8%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--hint) 55%, transparent); }
+.hot:focus-visible { outline: 3px solid var(--hint); outline-offset: 2px; }
+.hot.round { border-radius: 8px; }
+.hot.primary { animation: hint 1.8s ease-out infinite; }
+.hot.primary::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); white-space: nowrap; font: 700 12px/1 var(--sans); color: #fff; background: var(--hint); padding: 6px 9px; border-radius: 8px; box-shadow: 0 6px 16px -6px rgba(0,0,0,.45); pointer-events: none; }
+.hot.primary[data-tip=""]::after, .hot.primary:not([data-tip])::after { display: none; }
+@keyframes hint { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--hint) 60%, transparent), 0 0 0 2px var(--hint); } 70% { box-shadow: 0 0 0 14px color-mix(in srgb, var(--hint) 0%, transparent), 0 0 0 2px var(--hint); } 100% { box-shadow: 0 0 0 0 transparent, 0 0 0 2px var(--hint); } }
+
+/* overlays drawn with the apps' own values */
+.ov { position: absolute; pointer-events: none; animation: ovin .25s ease both; }
+@keyframes ovin { from { opacity: 0; } }
+/* ShipLeap .ns-rate.is-selected: border var(--n-accent) #2f80ed, background var(--n-accent-soft) #e9f2fd, inset 1px accent; radius 10px */
+.sl-sel { border: 1px solid #2f80ed; border-radius: 10px; box-shadow: 0 0 0 1px #2f80ed inset; background: rgba(233,242,253,.55); mix-blend-mode: multiply; }
+.sl-radio { border-radius: 50%; border: 2px solid #2f80ed; background: #fff; display: grid; place-items: center; }
+.sl-radio::after { content: ""; width: 50%; height: 50%; border-radius: 50%; background: #2f80ed; }
+.sl-price { background: #fff; display: grid; place-items: center; color: rgb(14,36,57); font: 600 2.2cqw/1 "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+.sl-ship { border-radius: .73cqw; background: #2f80ed; color: #fff; display: grid; place-items: center; font: 600 1.32cqw/1 "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif; letter-spacing: .02em; }
+/* ParagonMIS toast in its violet */
+.pm-toast { background: #fff; border-radius: .7cqw; box-shadow: 0 10px 30px -10px rgba(30,27,75,.45), 0 0 0 1px #E2DFF3; display: flex; align-items: center; gap: .7cqw; padding: 0 1cqw; font: 600 1.05cqw/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1E1B4B; }
+.pm-toast b { width: 1.8cqw; height: 1.8cqw; border-radius: 50%; display: grid; place-items: center; background: #7C3AED; color: #fff; font-size: 1cqw; }
+.pm-toast small { margin-left: auto; font: 700 .75cqw var(--mono); text-transform: uppercase; color: #92400E; background: #FEF3C7; padding: .3cqw .5cqw; border-radius: .4cqw; }
+
+/* caption bar */
+.cap { display: flex; align-items: center; gap: 14px; padding: 12px 16px; background: #fff; border-top: 1px solid #ECEAF2; }
+.cap-t { margin: 0; flex: 1; font: 500 14px/1.4 var(--sans); color: #1F2937; }
+.cap-b { display: flex; gap: 8px; }
+.cap-btn { font: 700 13px/1 var(--sans); padding: 9px 12px; border-radius: 9px; border: 0; background: #1F2937; color: #fff; cursor: pointer; }
+.cap-btn.ghost { background: #F3F4F6; color: #1F2937; }
+.cap-btn:disabled { opacity: .45; cursor: default; }
+.cap-btn:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
+.sl-demo .cap-btn:not(.ghost) { background: #2f80ed; }
+.pm-demo .cap-btn:not(.ghost) { background: linear-gradient(135deg, #7C3AED, #4F46E5); }
+
+@media (max-width: 760px) {
+  .demo { margin-top: 26px; border-radius: 12px; }
+  .app-bar b { display: none; }
+  .hot.primary::after { font-size: 10px; padding: 4px 6px; bottom: calc(100% + 4px); }
+  .cap { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; }
+  .cap-t { font-size: 13px; }
+  .cap-b { justify-content: flex-end; }
+}
+@media (prefers-reduced-motion: reduce) { .stage .shot { transition: none; } .hot.primary { animation: none; box-shadow: 0 0 0 2px var(--hint); } .ov { animation: none; } }
