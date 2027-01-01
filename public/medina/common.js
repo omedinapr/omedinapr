@@ -39,16 +39,43 @@ window.MedinaCommon = (() => {
     });
     player.addEventListener('click', e => { if (e.target.closest('.poster')) play(curVid); });
   }
+  function renderGitHub() {
+    const grid = $('#gh-grid'), period = $('#gh-period'), empty = $('#gh-empty');
+    if (!grid) return;
+    const calendar = D.github;
+    const valid = calendar && /^\d{4}-\d{2}-\d{2}$/.test(calendar.through) && Array.isArray(calendar.weeks) &&
+      calendar.weeks.length >= 43 && calendar.weeks.length <= 55 && calendar.weeks.every(w => Array.isArray(w) && w.length === 7 && w.every(d => d === null || (/^\d{4}-\d{2}-\d{2}$/.test(d.date) && Number.isInteger(d.level) && d.level >= 0 && d.level <= 4)));
+    if (!valid) { grid.replaceChildren(); empty.textContent = 'Activity unavailable. View the public GitHub profile.'; empty.hidden = false; return; }
+    const wasEmpty = !grid.childNodes.length;
+    const cells = document.createDocumentFragment();
+    const labels = ['No activity','Low activity','Moderate activity','High activity','Very high activity'];
+    for (const week of calendar.weeks) for (const day of week) {
+      const cell = document.createElement('i');
+      if (day === null) cell.className = 'gh-blank';
+      else { cell.dataset.l = String(day.level); cell.title = day.date + ' · ' + labels[day.level]; }
+      cell.setAttribute('aria-hidden', 'true');
+      cells.append(cell);
+    }
+    grid.replaceChildren(cells);
+    grid.style.gridTemplateColumns = 'repeat(' + calendar.weeks.length + ', minmax(10px, 1fr))';
+    const first = calendar.weeks.flat().find(d => d !== null);
+    grid.setAttribute('aria-label', 'Public GitHub contribution activity from ' + first.date + ' through ' + calendar.through + '. Color intensity indicates activity level.');
+    period.textContent = 'Through ' + fmt(calendar.through) + ', ' + calendar.through.slice(0,4);
+    empty.hidden = true;
+    const scroll = grid.parentElement;
+    if (wasEmpty && scroll.scrollWidth > scroll.clientWidth) scroll.scrollLeft = scroll.scrollWidth;
+  }
   async function refresh() {
     if (!document.querySelector('meta[name="medina-api"]')) return; // only the deployed site has the API
     const get = async url => { const c = new AbortController(); const t = setTimeout(() => c.abort(), 6000); try { const r = await fetch(url, { signal: c.signal }); return r.ok ? await r.json() : null; } catch { return null; } finally { clearTimeout(t); } };
-    const v = await get('/api/medina/videos');
+    const [v, g] = await Promise.all([get('/api/medina/videos'), get('/api/medina/github')]);
     let changed = false;
     if (v && Array.isArray(v.videos) && v.videos.length) { D.videos = v.videos; renderVideos(); changed = true; }
+    if (g && Array.isArray(g.weeks) && g.weeks.length && g.through) { D.github = g; renderGitHub(); }
     if (changed) renderStatus();
   }
   function init() {
-    renderStatus(); renderVideos();
+    renderStatus(); renderVideos(); renderGitHub();
     document.querySelectorAll('.spark').forEach(el => {
       const arr = (D.activity || {})[el.dataset.space] || [];
       const max = Math.max(1, ...arr);

@@ -224,3 +224,22 @@ html:not(.has-gl) .hero::after { content: ""; position: absolute; right: 12%; to
 @media (max-width: 360px) { .top nav a { font-size: 11px; padding: 6px 5px; } .hero { padding-top: 178px; } }
 
 .chips-ico .brand-icon { width: 18px; height: 18px; object-fit: contain; flex: none; }
+
+/* Lab: public contribution calendar, no counts or private repository details. */
+.gh-calendar { margin: clamp(36px, 7vh, 72px) 0 0; }
+.gh-head, .gh-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.gh-head { margin-bottom:14px; font-size:12px; }
+.gh-period, .gh-footer { font-size:10px; opacity:.9; }
+.gh-scroll { overflow-x:auto; padding-bottom:7px; scrollbar-width:thin; }
+.gh-scroll:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
+.gh-grid { display:grid; grid-auto-flow:column; grid-template-rows:repeat(7,1fr); gap:3px; }
+.gh-grid i, .gh-legend i { aspect-ratio:1; border-radius:3px; background:rgba(38,30,21,.14); display:block; }
+.gh-grid i.gh-blank { visibility:hidden; }
+.gh-grid i[data-l="1"], .gh-legend i[data-l="1"] { background:rgba(38,30,21,.30); }
+.gh-grid i[data-l="2"], .gh-legend i[data-l="2"] { background:rgba(38,30,21,.52); }
+.gh-grid i[data-l="3"], .gh-legend i[data-l="3"] { background:rgba(38,30,21,.78); }
+.gh-grid i[data-l="4"], .gh-legend i[data-l="4"] { background:#fff; }
+.gh-legend { display:flex; align-items:center; gap:4px; }
+.gh-legend i { width:10px; }
+.gh-empty { font-size:12px; padding:16px 0; }
+.gh-empty[hidden] { display:none; }
